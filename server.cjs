@@ -8,6 +8,7 @@ const path = require('node:path');
 const publicFiles = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/thank-you.html', ['thank-you.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/script.js', ['script.js', 'text/javascript; charset=utf-8']],
   ['/assets/tooth.svg', ['assets/tooth.svg', 'image/svg+xml']],

@@ -1,6 +1,6 @@
 'use strict';
 
-// Clinic recipients are defined on the inquiry form in index.html.
+// Email delivery and the clinic's text recipient are configured in index.html.
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
 function closeMenu() {
@@ -45,32 +45,23 @@ document.querySelectorAll('[data-service]').forEach(button => {
   });
 });
 
-const result = document.querySelector('#form-result');
-const inquiryPreview = document.querySelector('#inquiry-preview');
 const inquiryStatus = document.querySelector('#inquiry-status');
-const emailInquiry = document.querySelector('#email-inquiry');
-const smsInquiry = document.querySelector('#sms-inquiry');
-const copyInquiry = document.querySelector('#copy-inquiry');
+const sendInquiry = document.querySelector('#send-inquiry');
+const textInquiry = document.querySelector('#text-inquiry');
 
-function clearInquiry() {
-  result.hidden = true;
-  inquiryPreview.value = '';
+function resetSubmission() {
+  sendInquiry.disabled = false;
+  sendInquiry.textContent = 'Send inquiry';
+  form.removeAttribute('aria-busy');
   inquiryStatus.textContent = '';
-  emailInquiry.removeAttribute('href');
-  smsInquiry.removeAttribute('href');
 }
-form.addEventListener('input', clearInquiry);
-form.addEventListener('change', clearInquiry);
-form.addEventListener('reset', clearInquiry);
-// A service-card selection changes the form programmatically.
-document.querySelectorAll('[data-service]').forEach(button => {
-  button.addEventListener('click', clearInquiry);
-});
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  clearInquiry();
+// Back navigation can restore a page with its submit button still disabled.
+window.addEventListener('pageshow', resetSubmission);
+form.addEventListener('reset', resetSubmission);
+
+function validateInquiry() {
   dateInput.min = localToday();
-  if (!form.reportValidity()) return;
+  if (!form.reportValidity()) return false;
   const data = new FormData(form);
   const name = String(data.get('name')).trim();
   const phone = String(data.get('phone')).trim();
@@ -79,8 +70,31 @@ form.addEventListener('submit', event => {
     field.setCustomValidity('Please enter your ' + (!name ? 'name.' : 'phone number.'));
     field.reportValidity();
     field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
+    return false;
+  }
+  return true;
+}
+
+form.addEventListener('submit', event => {
+  if (!validateInquiry() || form.elements._honey.value) {
+    event.preventDefault();
     return;
   }
+  sendInquiry.disabled = true;
+  sendInquiry.textContent = 'Sending…';
+  form.setAttribute('aria-busy', 'true');
+  inquiryStatus.textContent = 'Opening secure email submission. Complete the spam check if prompted.';
+  // Allow the browser's real POST to FormSubmit; do not show a local "sent" confirmation.
+});
+
+textInquiry.addEventListener('click', event => {
+  if (!validateInquiry()) {
+    event.preventDefault();
+    return;
+  }
+  const data = new FormData(form);
+  const name = String(data.get('name')).trim();
+  const phone = String(data.get('phone')).trim();
   const email = String(data.get('email') || '').trim();
   const date = String(data.get('date') || '');
   const message = String(data.get('message') || '').trim();
@@ -97,35 +111,9 @@ form.addEventListener('submit', event => {
     '',
     'Please contact me to discuss my inquiry and confirm availability. Thank you!'
   ].join('\r\n');
-  inquiryPreview.value = body;
-  const subject = encodeURIComponent('Dental inquiry - L’Arte Dei Denti');
-  emailInquiry.href = `mailto:${form.dataset.clinicEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
-  // RFC 5724 format. Some devices ignore body text; the copy option is always available.
-  smsInquiry.href = `sms:${form.dataset.clinicPhone}?body=${encodeURIComponent(body)}`;
-  result.hidden = false;
-  inquiryStatus.textContent = 'Choose email or text, then review and send in your app. Your message has not been sent yet.';
-  result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
-  document.querySelector('#inquiry-heading').focus({ preventScroll: true });
+  // RFC 5724 format. Some devices open a blank draft instead of prefilling the body.
+  textInquiry.href = `sms:${form.dataset.clinicPhone}?body=${encodeURIComponent(body)}`;
 });
-
-copyInquiry.addEventListener('click', async () => {
-  if (result.hidden || !inquiryPreview.value) return;
-  const message = inquiryPreview.value;
-  try {
-    await navigator.clipboard.writeText(message);
-    if (!result.hidden && inquiryPreview.value === message) {
-      inquiryStatus.textContent = 'Inquiry copied. Paste it into your email or text message, then press Send.';
-    }
-  } catch {
-    if (!result.hidden && inquiryPreview.value === message) {
-      inquiryPreview.focus();
-      inquiryPreview.select();
-      inquiryStatus.textContent = 'Your inquiry is selected. Copy it, then paste it into your email or text message and press Send.';
-    }
-  }
-});
-// Keep the form from submitting visitor details to a static page if JS is unavailable.
-document.querySelector('#prepare-inquiry').disabled = false;
 
 if ('IntersectionObserver' in window) {
   const links = [...navigation.querySelectorAll('a[href^="#"]:not(.button)')];

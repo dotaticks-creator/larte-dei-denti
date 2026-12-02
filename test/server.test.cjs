@@ -50,6 +50,10 @@ test('serves the actual clinic site on the assigned port', async () => {
   assert.match(html, /L’Arte Dei Denti/);
   assert.match(html, /data-clinic-email="dotaticks@gmail.com"/);
   assert.match(html, /data-clinic-phone="\+639152420536"/);
+  assert.match(html, /action="https:\/\/formsubmit\.co\/dotaticks@gmail\.com" method="POST"/);
+  const thanks = await fetch(`${baseUrl}/thank-you.html`);
+  assert.equal(thanks.status, 200);
+  assert.match(await thanks.text(), /Thanks for/);
 
   // Every local asset referenced by the page must load from the Node host.
   const assets = [...html.matchAll(/(?:src|href)="((?![a-z]+:|#)[^"]+)"/gi)].map(match => match[1]);

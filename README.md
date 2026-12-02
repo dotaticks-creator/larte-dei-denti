@@ -4,15 +4,20 @@ Open `index.html` in a browser. No installation or build step is needed.
 
 - `index.html`: page content, sample services, contact details, and opening hours.
 - `styles.css`: colors, typography, layout, and responsive styles.
-- `script.js`: mobile navigation, service selection, FAQs (native HTML), and inquiry preparation with email/text links and a copy option.
+- `script.js`: mobile navigation, service selection, inquiry validation, and optional text-message drafts.
+- `thank-you.html`: the return page after the email form service processes a submission.
 - `assets/tooth.svg`: a simple vector interpretation inspired by the supplied branding. Replace it with the original clinic logo when its image file is available.
 - `assets/clinic-interior.jpg`: illustrative stock image from Unsplash, https://images.unsplash.com/photo-1629909613654-28e377c37b09 . It is not a photograph of the actual clinic.
 - `server.cjs`: a dependency-free Node.js server for Airo/GoDaddy hosting. It serves only the website's public files.
 - `package.json` / `package-lock.json`: Node.js startup and build configuration.
 
-The current inquiry contacts are **0915 242 0536** (`+639152420536`) and **dotaticks@gmail.com**, as supplied by the site owner. Update the visible contact links and the form's `data-clinic-phone` / `data-clinic-email` attributes in `index.html` to change recipients. The address, opening hours, service menu, and descriptive clinic content remain samples; confirm them with the clinic.
+The current inquiry contacts are **0915 242 0536** (`+639152420536`) and **dotaticks@gmail.com**, as supplied by the site owner. Update the visible contact links, the form's email `action`, and its `data-clinic-phone` / `data-clinic-email` attributes in `index.html` to change recipients. A new email recipient needs FormSubmit activation again. The address, opening hours, service menu, and descriptive clinic content remain samples; confirm them with the clinic.
 
-Visitors can call, text, or email directly, or fill out the inquiry form and choose **Email inquiry** or **Text inquiry**. These links open the visitor's own app with a draft; the visitor must review and send it. There is no inquiry-processing backend, automatic email/SMS delivery, delivery confirmation, or appointment reservation. A compatible email or messaging app is required. SMS body prefilling varies by device, so the complete message remains readable and copyable if a device ignores the body or cannot open the app. The form does not save inquiry details to this repository or browser storage. Do not add secret API keys to frontend JavaScript.
+**Send inquiry** submits the form using a real HTTPS POST to [FormSubmit](https://formsubmit.co/) for delivery to **dotaticks@gmail.com**. It works on GitHub Pages and without JavaScript. FormSubmit supplies the spam check and email handling; the website has no email API keys. The owner must activate the form through FormSubmit's one-time confirmation email before inbox delivery is active. Submit a clearly labelled setup test, check the inbox/spam folder, click **Activate Form**, and then submit another test to verify delivery. Activation has not been independently confirmed by this repository's tests.
+
+The form retains FormSubmit's default spam protection and includes a honeypot. After processing, it returns to `thank-you.html` on the GitHub Pages website. If the domain changes, update the form's `_next` and `_url` URLs. FormSubmit processes submitted names, phone numbers, optional email addresses, service/date preferences, and messages; ask visitors to avoid sensitive medical details. The return page does not prove inbox delivery or reserve an appointment.
+
+The **Send by text instead** option still opens the visitor's messaging app with an inquiry draft addressed to **0915 242 0536**. They must review and send it. SMS body prefilling varies by device. **Automatic SMS notifications are not configured**; the owner chose email delivery first. A separate SMS service/account would be needed for automation. Inquiry details are not saved in the repository or browser storage. Do not add secret API keys to frontend JavaScript.
 
 Google Fonts are optional and require internet access. Local system fonts are used as a fallback; the website image and icon are saved locally.
 
