@@ -31,6 +31,18 @@ window.matchMedia('(min-width: 981px)').addEventListener('change', event => {
 
 const form = document.querySelector('#appointment');
 const dateInput = document.querySelector('#preferred-date');
+// Stable IDs keep website behavior separate from the administrator's email labels.
+const inquiryFields = {
+  name: document.querySelector('#client-name'),
+  phone: document.querySelector('#client-phone'),
+  email: document.querySelector('#client-email'),
+  service: document.querySelector('#service'),
+  date: dateInput,
+  message: document.querySelector('#client-message')
+};
+function readInquiry() {
+  return Object.fromEntries(Object.entries(inquiryFields).map(([key, field]) => [key, field.value.trim()]));
+}
 function localToday() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -48,7 +60,7 @@ document.querySelectorAll('[data-service]').forEach(button => {
 
 function focusInquiry() {
   form.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-  form.elements.name.focus({ preventScroll: true });
+  inquiryFields.name.focus({ preventScroll: true });
 }
 document.querySelectorAll('a[href="#appointment"]').forEach(link => {
   link.addEventListener('click', event => {
@@ -74,11 +86,9 @@ form.addEventListener('reset', resetSubmission);
 function validateInquiry() {
   dateInput.min = localToday();
   if (!form.reportValidity()) return false;
-  const data = new FormData(form);
-  const name = String(data.get('name')).trim();
-  const phone = String(data.get('phone')).trim();
+  const { name, phone } = readInquiry();
   if (!name || !phone) {
-    const field = !name ? form.elements.name : form.elements.phone;
+    const field = !name ? inquiryFields.name : inquiryFields.phone;
     field.setCustomValidity('Please enter your ' + (!name ? 'name.' : 'phone number.'));
     field.reportValidity();
     field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
@@ -99,17 +109,45 @@ form.addEventListener('submit', event => {
   // Allow the browser's real POST to FormSubmit; do not show a local "sent" confirmation.
 });
 
+function emailVisitDate(value) {
+  if (!value) return 'Date flexible — contact the client to arrange a visit.';
+  // The input is a calendar date; formatting in UTC prevents a device timezone changing its day.
+  const date = new Date(`${value}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return 'Preferred date: ' + date.toLocaleDateString('en-PH', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  });
+}
+
+form.addEventListener('formdata', event => {
+  const data = event.formData;
+  const details = readInquiry();
+  data.set('Client', details.name);
+  data.set('Phone', details.phone);
+  data.set('Service', details.service);
+  data.set('Visit', emailVisitDate(details.date));
+  data.set('Message', details.message || 'No additional message provided.');
+  if (details.email) {
+    // FormSubmit recognizes this exact field name when setting the email's Reply-To.
+    data.set('email', details.email);
+  } else {
+    data.delete('email');
+  }
+  data.set('Follow-up', details.email
+    ? 'Use Reply to contact the client at their email address, or call/text their phone number. Confirm appointment availability directly; this is an inquiry only.'
+    : 'No client email was provided. Call or text their phone number to discuss the inquiry and confirm availability. No appointment is reserved.');
+  const consultation = inquiryFields.service.options[inquiryFields.service.options.length - 1].value;
+  const topic = !details.service || details.service === consultation ? 'Consultation' : details.service;
+  const safeTopic = topic.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  data.set('_subject', `L’Arte Dei Denti | New inquiry - ${safeTopic}`);
+});
+
 textInquiry.addEventListener('click', event => {
   if (!validateInquiry()) {
     event.preventDefault();
     return;
   }
-  const data = new FormData(form);
-  const name = String(data.get('name')).trim();
-  const phone = String(data.get('phone')).trim();
-  const email = String(data.get('email') || '').trim();
-  const date = String(data.get('date') || '');
-  const message = String(data.get('message') || '').trim();
+  const { name, phone, email, date, message, service } = readInquiry();
   const formattedDate = date ? new Date(date + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Flexible — please contact me';
   const body = [
     'Hello L’Arte Dei Denti! I would like to make an inquiry.',
@@ -117,7 +155,7 @@ textInquiry.addEventListener('click', event => {
     `Name: ${name}`,
     `Phone: ${phone}`,
     ...(email ? [`Email: ${email}`] : []),
-    `Interested in: ${data.get('service')}`,
+    `Interested in: ${service}`,
     `Preferred visit: ${formattedDate}`,
     ...(message ? ['', `Message: ${message}`] : []),
     '',
