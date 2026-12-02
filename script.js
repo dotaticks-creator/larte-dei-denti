@@ -23,7 +23,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!event.target.closest('.site-header')) closeMenu();
 });
-window.matchMedia('(min-width: 851px)').addEventListener('change', event => {
+window.matchMedia('(min-width: 981px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });
 
@@ -128,3 +128,49 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-15% 0px -55% 0px', threshold: 0 });
   links.forEach(link => { const section = document.querySelector(link.hash); if (section) observer.observe(section); });
 }
+
+// Motion enhances the page; content stays visible without JavaScript or when motion is reduced.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const revealElements = [...document.querySelectorAll('.section-heading, .service-card, .about-art, .about-copy, .faq > div, .contact-copy, .appointment-form, .footer-invitation, .footer-contact-card')];
+let revealObserver;
+
+function revealElement(element) {
+  element.classList.add('is-revealed');
+  revealObserver?.unobserve(element);
+}
+
+if ('IntersectionObserver' in window && !motionPreference.matches) {
+  try {
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) revealElement(entry.target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px 30px 0px' });
+    revealElements.forEach(element => {
+      // Never hide content already on screen, including a direct link to the contact form.
+      if (element.getBoundingClientRect().top < window.innerHeight) return;
+      element.classList.add('reveal-target');
+      revealObserver.observe(element);
+    });
+  } catch {
+    revealElements.forEach(revealElement);
+  }
+}
+
+document.addEventListener('focusin', event => {
+  const target = event.target.closest('.reveal-target');
+  if (target) revealElement(target);
+});
+motionPreference.addEventListener('change', event => {
+  if (event.matches) {
+    revealObserver?.disconnect();
+    revealElements.forEach(revealElement);
+  }
+});
+
+const header = document.querySelector('.site-header');
+function updateHeader() {
+  header.classList.toggle('is-scrolled', window.scrollY > 16);
+}
+window.addEventListener('scroll', updateHeader, { passive: true });
+updateHeader();

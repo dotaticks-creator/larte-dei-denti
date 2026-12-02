@@ -3,8 +3,8 @@
 Open `index.html` in a browser. No installation or build step is needed.
 
 - `index.html`: page content, sample services, contact details, and opening hours.
-- `styles.css`: colors, typography, layout, and responsive styles.
-- `script.js`: mobile navigation, service selection, inquiry validation, and optional text-message drafts.
+- `styles.css`: the ivory/gold/green design system, responsive components, footer contact cards, and motion styles.
+- `script.js`: mobile navigation, service selection, inquiry validation, optional text-message drafts, and one-time scroll reveals.
 - `thank-you.html`: the return page after the email form service processes a submission.
 - `assets/tooth.svg`: a simple vector interpretation inspired by the supplied branding. Replace it with the original clinic logo when its image file is available.
 - `assets/clinic-interior.jpg`: illustrative stock image from Unsplash, https://images.unsplash.com/photo-1629909613654-28e377c37b09 . It is not a photograph of the actual clinic.
@@ -20,6 +20,8 @@ The form retains FormSubmit's default spam protection and includes a honeypot. A
 The **Send by text instead** option still opens the visitor's messaging app with an inquiry draft addressed to **0915 242 0536**. They must review and send it. SMS body prefilling varies by device. **Automatic SMS notifications are not configured**; the owner chose email delivery first. A separate SMS service/account would be needed for automation. Inquiry details are not saved in the repository or browser storage. Do not add secret API keys to frontend JavaScript.
 
 Google Fonts are optional and require internet access. Local system fonts are used as a fallback; the website image and icon are saved locally.
+
+Motion respects `prefers-reduced-motion`, including preference changes while the page is open. Content stays available without JavaScript, and keyboard focus reveals off-screen animated sections immediately. CSS and JavaScript asset URLs use a version query in `index.html` and `thank-you.html`; update these versions together for future design releases so cached styles do not mix with new markup.
 
 ## Node.js hosting and local preview
 
