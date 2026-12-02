@@ -1,0 +1,14 @@
+# Local dependencies, credentials, and editor files
+node_modules/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Temporary browser previews and system files
+.preview-browser/
+preview-*.png
+*.log
+Thumbs.db
+.DS_Store
