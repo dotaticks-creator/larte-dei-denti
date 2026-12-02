@@ -11,6 +11,8 @@ const publicFiles = new Map([
   ['/thank-you.html', ['thank-you.html', 'text/html; charset=utf-8']],
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/script.js', ['script.js', 'text/javascript; charset=utf-8']],
+  ['/backend-config.js', ['backend-config.js', 'text/javascript; charset=utf-8']],
+  ['/inquiry-storage.js', ['inquiry-storage.js', 'text/javascript; charset=utf-8']],
   ['/assets/tooth.svg', ['assets/tooth.svg', 'image/svg+xml']],
   ['/assets/clinic-interior.jpg', ['assets/clinic-interior.jpg', 'image/jpeg']]
 ]);

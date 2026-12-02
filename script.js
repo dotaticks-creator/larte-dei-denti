@@ -53,12 +53,14 @@ document.querySelector('#year').textContent = new Date().getFullYear();
 
 document.querySelectorAll('[data-service]').forEach(button => {
   button.addEventListener('click', () => {
+    if (submissionInProgress) return;
     document.querySelector('#service').value = button.dataset.service;
     focusInquiry();
   });
 });
 
 function focusInquiry() {
+  if (submissionInProgress) return;
   form.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   inquiryFields.name.focus({ preventScroll: true });
 }
@@ -72,16 +74,47 @@ document.querySelectorAll('a[href="#appointment"]').forEach(link => {
 const inquiryStatus = document.querySelector('#inquiry-status');
 const sendInquiry = document.querySelector('#send-inquiry');
 const textInquiry = document.querySelector('#text-inquiry');
+const inquiryDetails = document.querySelector('#inquiry-details');
+const inquiryStorage = window.ClinicInquiryStorage;
+const backendConfigurationLoaded = Boolean(window.CLINIC_BACKEND && typeof window.CLINIC_BACKEND.inquiryStorageEnabled === 'boolean');
+const storageRequested = window.CLINIC_BACKEND?.inquiryStorageEnabled === true;
+let submissionInProgress = false;
+let nativeEmailPending = false;
+let allowNativeEmailPost = false;
+let submissionGeneration = 0;
 
-function resetSubmission() {
-  sendInquiry.disabled = false;
+function updateSendAvailability() {
+  const unavailable = !backendConfigurationLoaded || inquiryStorage?.mode === 'configuration-error'
+    || (storageRequested && (!inquiryStorage || !inquiryStorage.ready));
+  sendInquiry.disabled = submissionInProgress || Boolean(inquiryStorage?.busy) || unavailable;
+  if (!backendConfigurationLoaded || inquiryStorage?.mode === 'configuration-error' || (storageRequested && !inquiryStorage)) {
+    inquiryStatus.textContent = 'The online inquiry form is unavailable. Please refresh, or call or email the clinic.';
+  }
+}
+
+function resetSubmission(refreshVerification = false) {
+  submissionGeneration++;
+  inquiryStorage?.cancelPending();
+  submissionInProgress = false;
+  nativeEmailPending = false;
+  allowNativeEmailPost = false;
+  inquiryDetails.disabled = false;
   sendInquiry.textContent = 'Send inquiry';
   form.removeAttribute('aria-busy');
   inquiryStatus.textContent = '';
+  if (refreshVerification) inquiryStorage?.resetVerification();
+  updateSendAvailability();
 }
 // Back navigation can restore a page with its submit button still disabled.
-window.addEventListener('pageshow', resetSubmission);
-form.addEventListener('reset', resetSubmission);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) resetSubmission(true);
+});
+form.addEventListener('reset', () => {
+  resetSubmission(true);
+  inquiryStorage?.clearSubmissionIdentity();
+});
+inquiryStorage?.setStateListener(updateSendAvailability);
+updateSendAvailability();
 
 function validateInquiry() {
   dateInput.min = localToday();
@@ -97,16 +130,82 @@ function validateInquiry() {
   return true;
 }
 
-form.addEventListener('submit', event => {
+function openEmailSubmission(saved = false) {
+  submissionInProgress = true;
+  nativeEmailPending = true;
+  inquiryDetails.disabled = false;
+  sendInquiry.disabled = true;
+  sendInquiry.textContent = 'Sending…';
+  form.setAttribute('aria-busy', 'true');
+  inquiryStatus.textContent = saved
+    ? 'Your inquiry was saved for the clinic. Complete the email step if prompted.'
+    : 'Opening secure email submission. Complete the spam check if prompted.';
+}
+
+form.addEventListener('submit', async event => {
+  if (nativeEmailPending || (submissionInProgress && !allowNativeEmailPost)) {
+    event.preventDefault();
+    return;
+  }
   if (!validateInquiry() || form.elements._honey.value) {
     event.preventDefault();
     return;
   }
+  if (!backendConfigurationLoaded || inquiryStorage?.mode === 'configuration-error' || (storageRequested && !inquiryStorage)) {
+    event.preventDefault();
+    updateSendAvailability();
+    return;
+  }
+  if (!storageRequested || allowNativeEmailPost) {
+    const saved = allowNativeEmailPost;
+    allowNativeEmailPost = false;
+    openEmailSubmission(saved);
+    // The existing real POST continues to FormSubmit after any required database save.
+    return;
+  }
+  event.preventDefault();
+  if (!inquiryStorage.ready) {
+    inquiryStatus.textContent = 'Please complete the verification check before sending your inquiry.';
+    return;
+  }
+  const snapshot = readInquiry();
+  const snapshotFingerprint = JSON.stringify(snapshot);
+  const generation = ++submissionGeneration;
+  submissionInProgress = true;
+  inquiryDetails.disabled = true;
   sendInquiry.disabled = true;
-  sendInquiry.textContent = 'Sending…';
+  sendInquiry.textContent = 'Saving inquiry…';
   form.setAttribute('aria-busy', 'true');
-  inquiryStatus.textContent = 'Opening secure email submission. Complete the spam check if prompted.';
-  // Allow the browser's real POST to FormSubmit; do not show a local "sent" confirmation.
+  inquiryStatus.textContent = 'Saving your inquiry for the clinic…';
+  try {
+    const result = await inquiryStorage.submit(snapshot);
+    if (generation !== submissionGeneration) return;
+    if (result.ok !== true || !result.inquiry_id) throw new Error('Saving the inquiry could not be confirmed. Please try again or contact the clinic directly.');
+    if (JSON.stringify(readInquiry()) !== snapshotFingerprint) {
+      throw new Error('Your original inquiry was saved, but the form changed before the email step. Review your details before sending another inquiry.');
+    }
+    inquiryDetails.disabled = false;
+    allowNativeEmailPost = true;
+    form.requestSubmit();
+    if (!nativeEmailPending) {
+      allowNativeEmailPost = false;
+      submissionInProgress = false;
+      sendInquiry.textContent = 'Send inquiry';
+      form.removeAttribute('aria-busy');
+      inquiryStatus.textContent = 'Your inquiry was saved. Check the highlighted fields before continuing to the email step.';
+      updateSendAvailability();
+    }
+  } catch (error) {
+    if (generation !== submissionGeneration) return;
+    submissionInProgress = false;
+    nativeEmailPending = false;
+    allowNativeEmailPost = false;
+    inquiryDetails.disabled = false;
+    sendInquiry.textContent = 'Send inquiry';
+    form.removeAttribute('aria-busy');
+    inquiryStatus.textContent = error?.message || 'We could not confirm that your inquiry was saved. Please try again, or contact the clinic directly.';
+    updateSendAvailability();
+  }
 });
 
 function emailVisitDate(value) {
@@ -143,7 +242,7 @@ form.addEventListener('formdata', event => {
 });
 
 textInquiry.addEventListener('click', event => {
-  if (!validateInquiry()) {
+  if (submissionInProgress || !validateInquiry()) {
     event.preventDefault();
     return;
   }

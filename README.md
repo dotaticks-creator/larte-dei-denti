@@ -1,43 +1,50 @@
-# L’Arte Dei Denti — sample clinic website
+# L’Arte Dei Denti — clinic website
 
-Open `index.html` in a browser. No installation or build step is needed.
+The public HTML, CSS, and JavaScript website is hosted at [dotaticks-creator.github.io/larte-dei-denti](https://dotaticks-creator.github.io/larte-dei-denti/). GitHub Pages serves these files directly.
 
-- `index.html`: page content, sample services, contact details, and opening hours.
-- `styles.css`: the ivory/gold/green design system, responsive components, footer contact cards, and motion styles.
-- `script.js`: mobile navigation, service selection, inquiry validation, optional text-message drafts, and one-time scroll reveals.
-- `thank-you.html`: the return page after the email form service processes a submission.
-- `assets/tooth.svg`: a simple vector interpretation inspired by the supplied branding. Replace it with the original clinic logo when its image file is available.
-- `assets/clinic-interior.jpg`: illustrative stock image from Unsplash, https://images.unsplash.com/photo-1629909613654-28e377c37b09 . It is not a photograph of the actual clinic.
-- `server.cjs`: a dependency-free Node.js server for Airo/GoDaddy hosting. It serves only the website's public files.
-- `package.json` / `package-lock.json`: Node.js startup and build configuration.
+## Run the public website
 
-The current inquiry contacts are **0915 242 0536** (`+639152420536`) and **dotaticks@gmail.com**, as supplied by the site owner. Update the visible contact links, the form's email `action`, and its `data-clinic-phone` / `data-clinic-email` attributes in `index.html` to change recipients. A new email recipient needs FormSubmit activation again. The address, opening hours, service menu, and descriptive clinic content remain samples; confirm them with the clinic.
+Open `index.html`, or use Node.js 20 or later for a local web server:
 
-**Send inquiry** submits the form using a real HTTPS POST to [FormSubmit](https://formsubmit.co/) for delivery to **dotaticks@gmail.com**. It works on GitHub Pages and without JavaScript. FormSubmit supplies the spam check and email handling; the website has no email API keys. The owner must activate the form through FormSubmit's one-time confirmation email before inbox delivery is active. Submit a clearly labelled setup test, check the inbox/spam folder, click **Activate Form**, and then submit another test to verify delivery. Activation has not been independently confirmed by this repository's tests.
-
-The form retains FormSubmit's default spam protection and includes a honeypot. After processing, it returns to `thank-you.html` on the GitHub Pages website. If the domain changes, update the form's `_next` and `_url` URLs. FormSubmit processes submitted names, phone numbers, optional email addresses, service/date preferences, and messages; ask visitors to avoid sensitive medical details. The return page does not prove inbox delivery or reserve an appointment.
-
-New admin notification emails use FormSubmit's supported **box** template, which separates each label/value into its own block. The fields are ordered as Client, Phone, email, Service, Visit, Message, and Follow-up. With JavaScript, the preferred date is written in full, empty optional details have clear fallbacks, and the clinic-branded subject includes the inquiry topic. The exact `email` field name is preserved for FormSubmit's Reply-To behavior; when it is omitted, the follow-up note directs the admin to the client's phone. Without JavaScript the same boxed template is used with the original date value and a general follow-up note. The provider controls the email's visual styling; custom clinic-colored HTML is not sent by this setup. Inbox rendering and delivery must be checked with a real submission separately from local payload tests.
-
-The **Send by text instead** option still opens the visitor's messaging app with an inquiry draft addressed to **0915 242 0536**. They must review and send it. SMS body prefilling varies by device. **Automatic SMS notifications are not configured**; the owner chose email delivery first. A separate SMS service/account would be needed for automation. Inquiry details are not saved in the repository or browser storage. Do not add secret API keys to frontend JavaScript.
-
-Google Fonts are optional and require internet access. Local system fonts are used as a fallback; the website image and icon are saved locally.
-
-Motion respects `prefers-reduced-motion`, including preference changes while the page is open. Content stays available without JavaScript, and keyboard focus reveals off-screen animated sections immediately. CSS and JavaScript asset URLs use a version query in `index.html` and `thank-you.html`; update these versions together for future design releases so cached styles do not mix with new markup.
-
-The optional smile-goal chooser helps visitors select an inquiry topic; it does not recommend treatment. Its continue button selects the matching service in the existing inquiry form without replacing typed contact details or messages. A three-step guide explains the inquiry/visit process. On phone screens, a quick inquiry shortcut appears after the hero and hides near the contact section or while the menu/form is active. Progress and reveal effects use browser APIs without an animation library. Without JavaScript the chooser and shortcut remain hidden; the main inquiry form and visit guide stay available.
-
-## Node.js hosting and local preview
-
-The website also runs as a Node.js app for GoDaddy Airo's GitHub import. Use Node.js 20 or later. No third-party dependencies are needed.
-
-```sh
-npm ci
-npm run build
-npm test
-npm start
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd test
+npm.cmd start
 ```
 
-Open `http://localhost:3000`. Hosting platforms set `PORT` automatically; the server reads that value and listens on `0.0.0.0`. The build command checks server syntax; the static files need no compilation. `npm run dev` starts the same server with automatic restarts on file changes. When adding a new website asset, add its public URL, file path, and content type to `publicFiles` in `server.cjs`.
+Open `http://localhost:3000`. The build checks public JavaScript syntax; the pages need no compilation. `npm.cmd run dev` restarts the server when files change. The server accepts a hosting platform’s `PORT` and serves an explicit list of public assets. Add new public assets to `publicFiles` in `server.cjs`.
 
-In Airo, import `dotaticks-creator/larte-dei-denti` on branch `main`. The build command is `npm run build` and the start command is `npm start`. For an existing imported project, use its GitHub panel to **Pull from remote**, then retry the preview and publish when ready. The current app needs no environment secrets. GitHub Pages continues to serve `index.html` directly.
+## Inquiry delivery
+
+The contacts are **dotaticks@gmail.com** and **0915 242 0536** (`+639152420536`). Other clinic details, hours, descriptions, and services are samples to confirm with the clinic.
+
+By default, **Send inquiry** posts to [FormSubmit](https://formsubmit.co/) for email delivery. FormSubmit handles its own spam check and must be activated for the receiving address. The owner reported activating it; a real inbox check is still needed to verify each delivery. The return page does not prove inbox delivery or reserve an appointment.
+
+Emails use FormSubmit’s **box** template, with Client, Phone, email, Service, Visit, Message, and Follow-up fields. JavaScript formats the date, optional details, and subject. FormSubmit controls the email’s visual styling. Keep the exact `email` field name for its Reply-To behavior. Change the form’s action, visible links, and `data-clinic-phone` / `data-clinic-email` attributes in `index.html` when changing recipients; a new email recipient needs activation. Update `_next` and `_url` if the website address changes.
+
+**Send by text instead** opens a draft in the visitor’s messaging app. The visitor reviews and sends it; automatic SMS alerts are not configured. SMS draft support varies by device. JavaScript must load before the form’s submit button is enabled. Without JavaScript, visitors can use the direct email, call, and text links.
+
+`backend-config.js` contains blank public Supabase settings and `inquiryStorageEnabled: false`. In this state, website inquiries continue through email and are not saved to a clinic database. When a backend has been configured and intake is enabled, `inquiry-storage.js` verifies and saves the inquiry before proceeding to the existing FormSubmit email step. A database failure preserves the visitor’s input and stops submission. A later email failure does not remove an inquiry already saved. Previous emails, calls, and text messages are not imported automatically.
+
+Only a Supabase project URL, public publishable key (or legacy `anon` key), and public Turnstile site key belong in `backend-config.js`. Passwords, secret/service-role keys, email API keys, and Turnstile secrets must never go into frontend files, GitHub, or chat. Visitors should avoid sensitive medical details in the public inquiry form.
+
+## Private local admin workspace
+
+The admin workspace and its backend deployment source remain in the local, Git-ignored `admin/` folder. They are excluded from this public repository and are not served by the public website server. The local workspace connects to the same configured Supabase project as the website. Its setup guide is `admin/SETUP.md` on the clinic computer; a fresh GitHub clone does not contain this private workspace. Keep a separate encrypted private backup of that folder.
+
+Where the private folder has been prepared, start it from the project root with `npm.cmd --prefix admin start`, then open **http://127.0.0.1:3100/** on that computer. Its local setup guide explains dependency installation, database setup, and staff access. The public website builds and runs independently of that folder.
+
+The blank default configuration does not create an account, database, saved records, dashboard alerts, or email reply service. These require the owner’s provider setup.
+
+## Website files and design
+
+- `index.html`, `styles.css`, and `script.js`: content, responsive layouts, navigation, inquiry form, service chooser, and scroll animations.
+- `backend-config.js` and `inquiry-storage.js`: public backend settings and optional verified inquiry storage.
+- `thank-you.html`: return page after the email service processes the form.
+- `assets/tooth.svg`: a vector interpretation of the supplied brand; replace it with the clinic’s original logo when available.
+- `assets/clinic-interior.jpg`: [illustrative Unsplash stock image](https://images.unsplash.com/photo-1629909613654-28e377c37b09), not a photograph of this clinic.
+
+Motion respects `prefers-reduced-motion`. Google Fonts are optional, with system font fallbacks; the photo and icon are local. The smile-goal chooser selects a form topic without replacing typed contact details or messages. CSS and JavaScript version queries in `index.html` and `thank-you.html` should be updated together when releasing interface changes.
+
+For optional Node.js hosting, use `npm run build` and `npm start`. GitHub Pages continues to publish the static website from `main` at the repository root. No admin files or private deployment source should be added to the public branch.

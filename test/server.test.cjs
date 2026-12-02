@@ -77,6 +77,10 @@ test('does not serve repository files, configuration, or traversal paths', async
   for (const pathname of [
     '/.git/config', '/.env', '/package.json', '/package-lock.json', '/README.md',
     '/server.cjs', '/test/server.test.cjs', '/missing.jpg',
+    '/supabase/bootstrap-owner.sql', '/supabase/functions/.env.example',
+    '/supabase/migrations/202612020001_clinic_admin.sql', '/scripts/build.cjs',
+    '/admin', '/admin/', '/admin/index.html', '/admin/app.js', '/admin/server.cjs',
+    '/admin/supabase/bootstrap-owner.sql', '/admin/SETUP.md', '/assets/vendor/supabase.js',
     '/assets/../../.git/config', '/assets/..%2f..%2f.env', '/%2e%2e/package.json'
   ]) {
     const response = await fetch(baseUrl + pathname);

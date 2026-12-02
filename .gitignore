@@ -12,3 +12,9 @@ preview-*.png
 *.log
 Thumbs.db
 .DS_Store
+
+# Private local clinic workspace and backend deployment source.
+# Keep this folder in an encrypted private backup, never in the public repo.
+/admin/
+/supabase/
+/assets/vendor/

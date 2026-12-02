@@ -7,8 +7,10 @@
   <meta name="theme-color" content="#233e36">
   <title>L’Arte Dei Denti | Cosmetic Dentistry by Doc Chai</title>
   <link rel="icon" href="assets/tooth.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261202-mail4">
-  <script src="script.js?v=20261202-mail4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261202-admin1">
+  <script src="backend-config.js?v=20261202-admin1" defer></script>
+  <script src="inquiry-storage.js?v=20261202-admin1" defer></script>
+  <script src="script.js?v=20261202-admin1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -93,16 +95,24 @@
         <div hidden aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
         <p class="eyebrow">LET’S GET TO KNOW YOUR SMILE</p><h3>Send an inquiry</h3>
         <p class="form-description">Tell us what you need and send your inquiry directly to the clinic’s email. We’ll get in touch to discuss your visit.</p>
+        <fieldset id="inquiry-details" class="inquiry-fields">
+        <legend class="visually-hidden">Your inquiry details</legend>
         <div class="form-row"><label>Your name<input id="client-name" name="Client" autocomplete="name" placeholder="Full name" required maxlength="100"></label><label>Phone number<input id="client-phone" name="Phone" type="tel" autocomplete="tel" placeholder="Your contact number" required maxlength="30"></label></div>
         <label>Email address <span class="optional">(optional)</span><input id="client-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="150"></label>
         <div class="form-row"><label>I’m interested in<select name="Service" id="service" required><option value="">Choose a service</option><option>Cosmetic dentistry</option><option>General dentistry</option><option>Orthodontic care</option><option>Family dental care</option><option>Not sure — consultation</option></select></label><label>Preferred date <span class="optional">(optional)</span><input name="Visit" id="preferred-date" type="date"></label></div>
         <label>Anything you’d like us to know? <span class="optional">(optional)</span><textarea id="client-message" name="Message" rows="3" maxlength="1000" placeholder="Your smile goals or questions. Please avoid sensitive medical details."></textarea></label>
+        </fieldset>
+        <div id="inquiry-verification" class="inquiry-verification" hidden>
+          <p class="inquiry-storage-note">When you send this form, Supabase stores your inquiry for the clinic team before the email step.</p>
+          <div id="inquiry-verification-widget" class="inquiry-verification-widget"></div>
+          <p id="inquiry-verification-status" class="inquiry-verification-status" role="status" aria-live="polite"></p>
+        </div>
         <input type="hidden" name="Follow-up" value="Contact the client using their provided details to confirm availability. An inquiry does not reserve an appointment.">
-        <button id="send-inquiry" class="button" type="submit">Send inquiry</button>
+        <button id="send-inquiry" class="button" type="submit" disabled>Send inquiry</button>
         <p id="inquiry-note" class="form-note">Your details are processed by <a href="https://formsubmit.co/privacy.pdf" target="_blank" rel="noopener noreferrer">FormSubmit</a> for email delivery. Complete the spam check if shown. Please avoid sensitive medical details. An inquiry does not reserve an appointment.</p>
         <p class="text-inquiry-option"><a id="text-inquiry" href="sms:+639152420536">Send by text instead</a><span>Opens your messaging app. If the draft is blank, type your message there, then review and press Send.</span></p>
         <p id="inquiry-status" class="inquiry-status" role="status" aria-live="polite"></p>
-        <noscript><p>The email form works without JavaScript. You can also <a href="mailto:dotaticks@gmail.com">email dotaticks@gmail.com</a> or <a href="sms:+639152420536">text 0915 242 0536</a> directly.</p></noscript>
+        <noscript><p>Enable JavaScript to use the inquiry form. You can also <a href="mailto:dotaticks@gmail.com">email dotaticks@gmail.com</a> or <a href="sms:+639152420536">text 0915 242 0536</a> directly.</p></noscript>
       </form>
     </div></section>
   </main>
