@@ -1,0 +1,16 @@
+{
+  "name": "larte-dei-denti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "L’Arte Dei Denti clinic website with a static Node.js server for GoDaddy Airo hosting.",
+  "main": "server.cjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node --check server.cjs",
+    "start": "node server.cjs",
+    "dev": "node --watch server.cjs",
+    "test": "node --test"
+  }
+}
