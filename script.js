@@ -1,6 +1,6 @@
 'use strict';
 
-// Edit the sample clinic contact details and services in index.html.
+// Clinic recipients are defined on the inquiry form in index.html.
 const menuButton = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('#navigation');
 function closeMenu() {
@@ -46,9 +46,29 @@ document.querySelectorAll('[data-service]').forEach(button => {
 });
 
 const result = document.querySelector('#form-result');
-form.addEventListener('input', () => { result.hidden = true; });
+const inquiryPreview = document.querySelector('#inquiry-preview');
+const inquiryStatus = document.querySelector('#inquiry-status');
+const emailInquiry = document.querySelector('#email-inquiry');
+const smsInquiry = document.querySelector('#sms-inquiry');
+const copyInquiry = document.querySelector('#copy-inquiry');
+
+function clearInquiry() {
+  result.hidden = true;
+  inquiryPreview.value = '';
+  inquiryStatus.textContent = '';
+  emailInquiry.removeAttribute('href');
+  smsInquiry.removeAttribute('href');
+}
+form.addEventListener('input', clearInquiry);
+form.addEventListener('change', clearInquiry);
+form.addEventListener('reset', clearInquiry);
+// A service-card selection changes the form programmatically.
+document.querySelectorAll('[data-service]').forEach(button => {
+  button.addEventListener('click', clearInquiry);
+});
 form.addEventListener('submit', event => {
   event.preventDefault();
+  clearInquiry();
   dateInput.min = localToday();
   if (!form.reportValidity()) return;
   const data = new FormData(form);
@@ -61,11 +81,51 @@ form.addEventListener('submit', event => {
     field.addEventListener('input', () => field.setCustomValidity(''), { once: true });
     return;
   }
-  const formattedDate = new Date(String(data.get('date')) + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
-  result.textContent = `Your sample inquiry\n\n${name} · ${phone}\n${data.get('email')}\n${data.get('service')}\nPreferred visit: ${formattedDate}${String(data.get('message')).trim() ? '\nNote: ' + String(data.get('message')).trim() : ''}\n\nPreview only — nothing has been sent, saved, or booked. Contact the clinic using its verified details to confirm an appointment.`;
+  const email = String(data.get('email') || '').trim();
+  const date = String(data.get('date') || '');
+  const message = String(data.get('message') || '').trim();
+  const formattedDate = date ? new Date(date + 'T12:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Flexible — please contact me';
+  const body = [
+    'Hello L’Arte Dei Denti! I would like to make an inquiry.',
+    '',
+    `Name: ${name}`,
+    `Phone: ${phone}`,
+    ...(email ? [`Email: ${email}`] : []),
+    `Interested in: ${data.get('service')}`,
+    `Preferred visit: ${formattedDate}`,
+    ...(message ? ['', `Message: ${message}`] : []),
+    '',
+    'Please contact me to discuss my inquiry and confirm availability. Thank you!'
+  ].join('\r\n');
+  inquiryPreview.value = body;
+  const subject = encodeURIComponent('Dental inquiry - L’Arte Dei Denti');
+  emailInquiry.href = `mailto:${form.dataset.clinicEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
+  // RFC 5724 format. Some devices ignore body text; the copy option is always available.
+  smsInquiry.href = `sms:${form.dataset.clinicPhone}?body=${encodeURIComponent(body)}`;
   result.hidden = false;
-  result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  inquiryStatus.textContent = 'Choose email or text, then review and send in your app. Your message has not been sent yet.';
+  result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
+  document.querySelector('#inquiry-heading').focus({ preventScroll: true });
 });
+
+copyInquiry.addEventListener('click', async () => {
+  if (result.hidden || !inquiryPreview.value) return;
+  const message = inquiryPreview.value;
+  try {
+    await navigator.clipboard.writeText(message);
+    if (!result.hidden && inquiryPreview.value === message) {
+      inquiryStatus.textContent = 'Inquiry copied. Paste it into your email or text message, then press Send.';
+    }
+  } catch {
+    if (!result.hidden && inquiryPreview.value === message) {
+      inquiryPreview.focus();
+      inquiryPreview.select();
+      inquiryStatus.textContent = 'Your inquiry is selected. Copy it, then paste it into your email or text message and press Send.';
+    }
+  }
+});
+// Keep the form from submitting visitor details to a static page if JS is unavailable.
+document.querySelector('#prepare-inquiry').disabled = false;
 
 if ('IntersectionObserver' in window) {
   const links = [...navigation.querySelectorAll('a[href^="#"]:not(.button)')];
