@@ -7,11 +7,13 @@ function closeMenu() {
   navigation.classList.remove('is-open');
   menuButton.setAttribute('aria-expanded', 'false');
   menuButton.setAttribute('aria-label', 'Open navigation');
+  schedulePageChrome();
 }
 menuButton.addEventListener('click', () => {
   const opened = navigation.classList.toggle('is-open');
   menuButton.setAttribute('aria-expanded', String(opened));
   menuButton.setAttribute('aria-label', opened ? 'Close navigation' : 'Open navigation');
+  schedulePageChrome();
 });
 navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
 document.addEventListener('keydown', event => {
@@ -40,8 +42,18 @@ document.querySelector('#year').textContent = new Date().getFullYear();
 document.querySelectorAll('[data-service]').forEach(button => {
   button.addEventListener('click', () => {
     document.querySelector('#service').value = button.dataset.service;
-    form.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    form.elements.name.focus({ preventScroll: true });
+    focusInquiry();
+  });
+});
+
+function focusInquiry() {
+  form.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+  form.elements.name.focus({ preventScroll: true });
+}
+document.querySelectorAll('a[href="#appointment"]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    focusInquiry();
   });
 });
 
@@ -131,7 +143,59 @@ if ('IntersectionObserver' in window) {
 
 // Motion enhances the page; content stays visible without JavaScript or when motion is reduced.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-const revealElements = [...document.querySelectorAll('.section-heading, .service-card, .about-art, .about-copy, .faq > div, .contact-copy, .appointment-form, .footer-invitation, .footer-contact-card')];
+const smileGoals = {
+  brighter: {
+    title: 'Let’s talk about a brighter smile.',
+    description: 'Share what you would like to change and ask about cosmetic options. A consultation is the place to discuss what may suit your smile.',
+    service: 'Cosmetic dentistry',
+    action: 'Ask about cosmetic care'
+  },
+  everyday: {
+    title: 'Start with the everyday essentials.',
+    description: 'Ask about a check-up, cleaning, or a dental concern. Tell the clinic what you have in mind so you can discuss an appropriate next step.',
+    service: 'General dentistry',
+    action: 'Ask about everyday care'
+  },
+  alignment: {
+    title: 'Bring your alignment questions.',
+    description: 'Curious about braces or the way your teeth line up? Start a conversation about a consultation and the questions you would like answered.',
+    service: 'Orthodontic care',
+    action: 'Ask about alignment care'
+  },
+  questions: {
+    title: 'A question is a good place to start.',
+    description: 'Tell us what you’re curious about, what you’d like to change, or what would help you feel more comfortable about visiting.',
+    service: 'Not sure — consultation',
+    action: 'Ask about a consultation'
+  }
+};
+const goalPanel = document.querySelector('#smile-start');
+const goalChoices = [...document.querySelectorAll('[data-smile-goal]')];
+const goalResult = document.querySelector('#goal-result');
+const goalInquiry = document.querySelector('#goal-inquiry');
+let goalAnimation;
+goalChoices.forEach(button => {
+  button.addEventListener('click', () => {
+    const goal = smileGoals[button.dataset.smileGoal];
+    if (!goal) return;
+    goalChoices.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+    document.querySelector('#goal-title').textContent = goal.title;
+    document.querySelector('#goal-description').textContent = goal.description;
+    goalInquiry.dataset.service = goal.service;
+    goalInquiry.textContent = goal.action;
+    document.querySelector('#goal-status').textContent = `${goal.service} inquiry topic selected. Continue with “${goal.action}”.`;
+    goalAnimation?.cancel();
+    if (!motionPreference.matches && typeof goalResult.animate === 'function') {
+      goalAnimation = goalResult.animate([
+        { opacity: .5, transform: 'translateY(7px)' },
+        { opacity: 1, transform: 'translateY(0)' }
+      ], { duration: 240, easing: 'ease-out' });
+    }
+  });
+});
+goalPanel.hidden = false;
+
+const revealElements = [...document.querySelectorAll('.section-heading, .service-card, .smile-start, .journey-step, .journey-invitation, .about-art, .about-copy, .faq > div, .contact-copy, .appointment-form, .footer-invitation, .footer-contact-card')];
 let revealObserver;
 
 function revealElement(element) {
@@ -160,17 +224,44 @@ if ('IntersectionObserver' in window && !motionPreference.matches) {
 document.addEventListener('focusin', event => {
   const target = event.target.closest('.reveal-target');
   if (target) revealElement(target);
+  schedulePageChrome();
 });
+document.addEventListener('focusout', schedulePageChrome);
 motionPreference.addEventListener('change', event => {
   if (event.matches) {
     revealObserver?.disconnect();
     revealElements.forEach(revealElement);
+    goalAnimation?.cancel();
   }
 });
 
 const header = document.querySelector('.site-header');
-function updateHeader() {
+const hero = document.querySelector('.hero');
+const contactSection = document.querySelector('#contact');
+const inquiryDock = document.querySelector('#mobile-inquiry-dock');
+const readingProgress = document.querySelector('#reading-progress-fill');
+const phoneLayout = window.matchMedia('(max-width: 620px)');
+let pageChromeFrame = 0;
+function updatePageChrome() {
+  pageChromeFrame = 0;
   header.classList.toggle('is-scrolled', window.scrollY > 16);
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+  readingProgress.style.transform = `scaleX(${progress})`;
+  const formIsFocused = Boolean(document.activeElement?.closest('#appointment'));
+  const showDock = phoneLayout.matches
+    && hero.getBoundingClientRect().bottom < -40
+    && contactSection.getBoundingClientRect().top > window.innerHeight + 40
+    && menuButton.getAttribute('aria-expanded') !== 'true'
+    && !formIsFocused;
+  // Keep the focused shortcut available until focus moves to its destination.
+  if (!showDock && inquiryDock.contains(document.activeElement)) return;
+  inquiryDock.hidden = !showDock;
 }
-window.addEventListener('scroll', updateHeader, { passive: true });
-updateHeader();
+function schedulePageChrome() {
+  if (!pageChromeFrame) pageChromeFrame = window.requestAnimationFrame(updatePageChrome);
+}
+window.addEventListener('scroll', schedulePageChrome, { passive: true });
+window.addEventListener('resize', schedulePageChrome);
+phoneLayout.addEventListener('change', schedulePageChrome);
+updatePageChrome();

@@ -23,6 +23,8 @@ Google Fonts are optional and require internet access. Local system fonts are us
 
 Motion respects `prefers-reduced-motion`, including preference changes while the page is open. Content stays available without JavaScript, and keyboard focus reveals off-screen animated sections immediately. CSS and JavaScript asset URLs use a version query in `index.html` and `thank-you.html`; update these versions together for future design releases so cached styles do not mix with new markup.
 
+The optional smile-goal chooser helps visitors select an inquiry topic; it does not recommend treatment. Its continue button selects the matching service in the existing inquiry form without replacing typed contact details or messages. A three-step guide explains the inquiry/visit process. On phone screens, a quick inquiry shortcut appears after the hero and hides near the contact section or while the menu/form is active. Progress and reveal effects use browser APIs without an animation library. Without JavaScript the chooser and shortcut remain hidden; the main inquiry form and visit guide stay available.
+
 ## Node.js hosting and local preview
 
 The website also runs as a Node.js app for GoDaddy Airo's GitHub import. Use Node.js 20 or later. No third-party dependencies are needed.
