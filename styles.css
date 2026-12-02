@@ -62,3 +62,8 @@
   .contact-actions{grid-template-columns:minmax(0,1fr)}
 }
 @media(hover:none){.button:hover{transform:none}}
+
+.footer-contact-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;padding:12px 20px;font-size:.875rem;letter-spacing:.025em}
+.footer-contact-bar p{margin:0}
+.footer-contact-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 20px}
+.footer-contact-links a{display:inline-flex;align-items:center;min-height:44px}
