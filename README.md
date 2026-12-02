@@ -1,6 +1,6 @@
 # L’Arte Dei Denti — sample clinic website
 
-Open `index.html` or `Untitled-1.html` in a browser. No installation or build step is needed. Both HTML files contain the same page; keep them in sync if you edit the markup, or use `index.html` as your main file going forward.
+Open `index.html` in a browser. No installation or build step is needed.
 
 - `index.html`: page content, sample services, contact details, and opening hours.
 - `styles.css`: colors, typography, layout, and responsive styles.
