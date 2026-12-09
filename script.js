@@ -77,7 +77,7 @@ const textInquiry = document.querySelector('#text-inquiry');
 const inquiryDetails = document.querySelector('#inquiry-details');
 const inquiryStorage = window.ClinicInquiryStorage;
 const backendConfigurationLoaded = Boolean(window.CLINIC_BACKEND && typeof window.CLINIC_BACKEND.inquiryStorageEnabled === 'boolean');
-const storageRequested = window.CLINIC_BACKEND?.inquiryStorageEnabled === true;
+const storageRequested = inquiryStorage?.mode === 'storage';
 let submissionInProgress = false;
 let nativeEmailPending = false;
 let allowNativeEmailPost = false;
@@ -332,7 +332,7 @@ goalChoices.forEach(button => {
 });
 goalPanel.hidden = false;
 
-const revealElements = [...document.querySelectorAll('.section-heading, .service-card, .smile-start, .journey-step, .journey-invitation, .about-art, .about-copy, .faq > div, .contact-copy, .appointment-form, .footer-invitation, .footer-contact-card')];
+const revealElements = [...document.querySelectorAll('.section-heading, .service-card, .smile-start, .journey-step, .journey-invitation, .about-art, .about-copy, .dentist-section, .gallery-card, .testimonial-card, .booking-invitation, .location-section > div, .faq > div, .contact-copy, .appointment-form, .footer-invitation, .footer-contact-card')];
 let revealObserver;
 
 function revealElement(element) {

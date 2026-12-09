@@ -1,11 +1,10 @@
 'use strict';
 
-// These are browser-safe public settings, not database credentials.
-// Copy only the project's publishable key (or legacy anon key) here.
-// Never put a secret/service_role key, password, or Turnstile secret in this file.
+// Public browser settings only. MySQL, session, encryption, and SMTP credentials
+// belong in the private backend environment, never in this file or GitHub.
+// Local Node hosting uses the same-origin /api/public proxy when apiBaseUrl is ''.
+// GitHub Pages needs the HTTPS origin of your privately deployed Express API.
 window.CLINIC_BACKEND = Object.freeze({
-  supabaseUrl: '',
-  publishableKey: '',
-  inquiryStorageEnabled: false,
-  turnstileSiteKey: ''
+  apiBaseUrl: '',
+  inquiryStorageEnabled: true
 });

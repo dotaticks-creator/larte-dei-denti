@@ -1,6 +1,7 @@
 'use strict';
 
 const http = require('node:http');
+const https = require('node:https');
 const { readFile } = require('node:fs');
 const path = require('node:path');
 
@@ -13,9 +14,45 @@ const publicFiles = new Map([
   ['/script.js', ['script.js', 'text/javascript; charset=utf-8']],
   ['/backend-config.js', ['backend-config.js', 'text/javascript; charset=utf-8']],
   ['/inquiry-storage.js', ['inquiry-storage.js', 'text/javascript; charset=utf-8']],
+  ['/public-api.js', ['public-api.js', 'text/javascript; charset=utf-8']],
+  ['/clinic-details.js', ['clinic-details.js', 'text/javascript; charset=utf-8']],
+  ['/booking.html', ['booking.html', 'text/html; charset=utf-8']],
+  ['/booking-status.html', ['booking-status.html', 'text/html; charset=utf-8']],
+  ['/booking.js', ['booking.js', 'text/javascript; charset=utf-8']],
+  ['/booking.css', ['booking.css', 'text/css; charset=utf-8']],
   ['/assets/tooth.svg', ['assets/tooth.svg', 'image/svg+xml']],
-  ['/assets/clinic-interior.jpg', ['assets/clinic-interior.jpg', 'image/jpeg']]
+  ['/assets/clinic-interior.jpg', ['assets/clinic-interior.jpg', 'image/jpeg']],
+  ['/assets/gallery-room.jpg', ['assets/gallery-room.jpg', 'image/jpeg']],
+  ['/assets/gallery-tools.jpg', ['assets/gallery-tools.jpg', 'image/jpeg']]
 ]);
+
+const upstream = new URL(process.env.CLINIC_API_ORIGIN || 'http://127.0.0.1:3001');
+if (upstream.username || upstream.password || upstream.pathname !== '/' || upstream.search || upstream.hash ||
+  (upstream.protocol !== 'https:' && !(upstream.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(upstream.hostname)))) {
+  throw new Error('CLINIC_API_ORIGIN must be an HTTPS API origin or a local HTTP origin.');
+}
+
+function proxyPublicApi(request, response) {
+  // Public hosting never forwards staff routes or staff session cookies.
+  const headers = { ...request.headers, host: upstream.host };
+  delete headers.cookie; delete headers.authorization; delete headers['x-csrf-token'];
+  delete headers['x-forwarded-for']; delete headers['x-forwarded-host']; delete headers['x-forwarded-proto'];
+  headers['x-forwarded-for'] = request.socket.remoteAddress;
+  const transport = upstream.protocol === 'https:' ? https : http;
+  const source = new URL(request.url,'http://localhost');
+  const target = new URL(upstream); target.pathname = source.pathname; target.search = source.search;
+  const outgoing = transport.request(target, { method: request.method, headers, timeout: 25000 }, incoming => {
+    const forwarded = { ...incoming.headers }; delete forwarded['set-cookie'];
+    response.writeHead(incoming.statusCode, forwarded); incoming.pipe(response);
+  });
+  outgoing.on('timeout', () => outgoing.destroy());
+  outgoing.on('error', () => {
+    if (response.headersSent) return response.destroy();
+    response.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    response.end(JSON.stringify({ error: 'api_unavailable', message: 'Online booking is unavailable. Please retry or contact the clinic directly.' }));
+  });
+  request.pipe(outgoing);
+}
 
 function sendText(request, response, status, message, extraHeaders = {}) {
   const body = Buffer.from(message + '\n');
@@ -29,17 +66,19 @@ function sendText(request, response, status, message, extraHeaders = {}) {
 }
 
 const server = http.createServer((request, response) => {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    sendText(request, response, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
-    return;
-  }
-
   let pathname;
   try {
     pathname = new URL(request.url, 'http://localhost').pathname;
   } catch {
     sendText(request, response, 400, 'Invalid request URL');
     return;
+  }
+
+  if (pathname.startsWith('/api/public/')) {
+    proxyPublicApi(request, response); return;
+  }
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    sendText(request, response, 405, 'Method not allowed', { Allow: 'GET, HEAD' }); return;
   }
 
   const file = publicFiles.get(pathname);

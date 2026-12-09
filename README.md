@@ -1,10 +1,12 @@
-# L’Arte Dei Denti — clinic website
+# L’Arte Dei Denti clinic website
 
-The public HTML, CSS, and JavaScript website is hosted at [dotaticks-creator.github.io/larte-dei-denti](https://dotaticks-creator.github.io/larte-dei-denti/). GitHub Pages serves these files directly.
+Public website: https://dotaticks-creator.github.io/larte-dei-denti/
+
+HTML, CSS, and JavaScript provide the clinic website, gallery, service information, appointment request page, and private booking-status lookup. The private application uses **Node.js, Express, and MySQL/MariaDB**. The earlier Supabase implementation is retained only as local legacy source; it is not the active backend.
 
 ## Run the public website
 
-Open `index.html`, or use Node.js 20 or later for a local web server:
+Use Node.js 22 or later for the complete system. The public static server also supports Node.js 20.
 
 ```powershell
 npm.cmd ci
@@ -13,38 +15,47 @@ npm.cmd test
 npm.cmd start
 ```
 
-Open `http://localhost:3000`. The build checks public JavaScript syntax; the pages need no compilation. `npm.cmd run dev` restarts the server when files change. The server accepts a hosting platform’s `PORT` and serves an explicit list of public assets. Add new public assets to `publicFiles` in `server.cjs`.
+Open http://127.0.0.1:3000/. `server.cjs` serves an explicit list of public files and proxies **only** `/api/public/` to the private Express API. It never serves `admin/`, staff API routes, database configuration, or uploads. It strips staff cookies from public API requests. `CLINIC_API_ORIGIN` defaults to `http://127.0.0.1:3001`.
 
-## Inquiry delivery
+## Private admin and database
 
-The contacts are **dotaticks@gmail.com** and **0915 242 0536** (`+639152420536`). Other clinic details, hours, descriptions, and services are samples to confirm with the clinic.
+The entire `admin/` folder is Git-ignored and must remain off GitHub. It includes the Express API, MySQL schema, private file storage, staff interface, tests, and local setup guide. A fresh clone of this public repository does not contain it. Keep a separate encrypted private backup.
 
-By default, **Send inquiry** posts to [FormSubmit](https://formsubmit.co/) for email delivery. FormSubmit handles its own spam check and must be activated for the receiving address. The owner reported activating it; a real inbox check is still needed to verify each delivery. The return page does not prove inbox delivery or reserve an appointment.
+On the clinic computer, read `admin/SETUP.md`. After configuration, double-click `admin/START-SYSTEM.cmd` to start the website, API, and local admin, or use the commands in that guide. The admin opens at http://127.0.0.1:3100/ and binds only to this computer.
 
-Emails use FormSubmit’s **box** template, with Client, Phone, email, Service, Visit, Message, and Follow-up fields. JavaScript formats the date, optional details, and subject. FormSubmit controls the email’s visual styling. Keep the exact `email` field name for its Reply-To behavior. Change the form’s action, visible links, and `data-clinic-phone` / `data-clinic-email` attributes in `index.html` when changing recipients; a new email recipient needs activation. Update `_next` and `_url` if the website address changes.
+The system includes password and authenticator sign-in, staff roles, booking approvals/rejections/rescheduling/cancellation, weekly schedules/date exceptions, patient contact records, clinical entries, private attachments, inquiry follow-up, email replies, and dashboard alerts. Records are stored in MySQL, never in GitHub or browser local storage.
 
-**Send by text instead** opens a draft in the visitor’s messaging app. The visitor reviews and sends it; automatic SMS alerts are not configured. SMS draft support varies by device. JavaScript must load before the form’s submit button is enabled. Without JavaScript, visitors can use the direct email, call, and text links.
+## Connect the live website
 
-`backend-config.js` contains blank public Supabase settings and `inquiryStorageEnabled: false`. In this state, website inquiries continue through email and are not saved to a clinic database. When a backend has been configured and intake is enabled, `inquiry-storage.js` verifies and saves the inquiry before proceeding to the existing FormSubmit email step. A database failure preserves the visitor’s input and stops submission. A later email failure does not remove an inquiry already saved. Previous emails, calls, and text messages are not imported automatically.
+GitHub Pages serves static files and cannot run Express or MySQL. The public site needs an independently hosted **HTTPS Express API** for real online availability, booking, and database inquiry capture. Keep backend source private when deploying it.
 
-Only a Supabase project URL, public publishable key (or legacy `anon` key), and public Turnstile site key belong in `backend-config.js`. Passwords, secret/service-role keys, email API keys, and Turnstile secrets must never go into frontend files, GitHub, or chat. Visitors should avoid sensitive medical details in the public inquiry form.
+Only edit the public API origin in `backend-config.js`:
 
-## Private local admin workspace
+```javascript
+window.CLINIC_BACKEND = Object.freeze({
+  apiBaseUrl: 'https://YOUR_PRIVATE_API_HOST',
+  inquiryStorageEnabled: true
+});
+```
 
-The admin workspace and its backend deployment source remain in the local, Git-ignored `admin/` folder. They are excluded from this public repository and are not served by the public website server. The local workspace connects to the same configured Supabase project as the website. Its setup guide is `admin/SETUP.md` on the clinic computer; a fresh GitHub clone does not contain this private workspace. Keep a separate encrypted private backup of that folder.
+The API must allow the exact origin `https://dotaticks-creator.github.io`. No repository path belongs in that origin. Blank `apiBaseUrl` uses the same-origin proxy on local Node hosting. On GitHub Pages, a blank origin keeps booking unavailable with direct-contact alternatives; ordinary FormSubmit email inquiries remain enabled. Configured API failures preserve inputs and never produce a false booking confirmation or silently skip database inquiry storage.
 
-Where the private folder has been prepared, start it from the project root with `npm.cmd --prefix admin start`, then open **http://127.0.0.1:3100/** on that computer. Its local setup guide explains dependency installation, database setup, and staff access. The public website builds and runs independently of that folder.
+Never publish MySQL credentials, `APP_ENCRYPTION_KEY`, staff passwords, SMTP passwords, uploads, or patient information. They belong in the ignored private backend environment and database.
 
-The blank default configuration does not create an account, database, saved records, dashboard alerts, or email reply service. These require the owner’s provider setup.
+## Booking and contact behavior
 
-## Website files and design
+- Patients select a service, an available date/time, and contact details. The backend checks the entire service duration inside a transaction to prevent overlapping reservations.
+- A booking reference and private access code are issued after the database saves the request. **Pending is not an approved appointment.** Staff decisions update the tracked status.
+- A private status link keeps the access code in its URL fragment; the status page removes it from browser history and submits the lookup through POST. Keep the code private. Public status responses contain no patient contact details.
+- Booking times use Philippine time, UTC+8. The initial sample calendar is one shared clinic calendar with 30-minute slot intervals; service durations can differ.
+- Email booking receipts, decisions, and admin replies require the private SMTP configuration. Saving a booking does not prove email delivery.
+- The homepage inquiry form retains FormSubmit’s boxed email template for **dotaticks@gmail.com**. With the API connected, it saves the inquiry before continuing to FormSubmit. The owner previously reported activating FormSubmit.
+- Phone: **0915 242 0536** / **+639152420536**. Text links open a draft in the visitor’s messaging app; automatic SMS is not configured.
 
-- `index.html`, `styles.css`, and `script.js`: content, responsive layouts, navigation, inquiry form, service chooser, and scroll animations.
-- `backend-config.js` and `inquiry-storage.js`: public backend settings and optional verified inquiry storage.
-- `thank-you.html`: return page after the email service processes the form.
-- `assets/tooth.svg`: a vector interpretation of the supplied brand; replace it with the clinic’s original logo when available.
-- `assets/clinic-interior.jpg`: [illustrative Unsplash stock image](https://images.unsplash.com/photo-1629909613654-28e377c37b09), not a photograph of this clinic.
+## Clinic content
 
-Motion respects `prefers-reduced-motion`. Google Fonts are optional, with system font fallbacks; the photo and icon are local. The smile-goal chooser selects a form topic without replacing typed contact details or messages. CSS and JavaScript version queries in `index.html` and `thank-you.html` should be updated together when releasing interface changes.
+The clinic address, hours, services, dentist biography, and testimonials still require owner confirmation. Testimonial cards are explicitly labelled illustrative samples. The Google Maps preview shows a sample city area, not a confirmed clinic location; edit `data-map-query` and the visible location text after confirming the address.
 
-For optional Node.js hosting, use `npm run build` and `npm start`. GitHub Pages continues to publish the static website from `main` at the repository root. No admin files or private deployment source should be added to the public branch.
+The gallery uses stock inspiration photographs, labelled accordingly. Added photos: [Kari Bjorn Photography](https://unsplash.com/photos/a-dental-room-with-a-desk-and-chairs-Fdku_oMrDvk) and [Katarzyna Zygnerska](https://unsplash.com/photos/gloved-hand-holding-dental-examination-tools-98eodnv1abo) on Unsplash. The original clinic image is also illustrative. No stock photograph is presented as an actual patient or dentist.
+
+Layouts support desktop and mobile, keyboard operation, native form controls, and reduced-motion preferences. Local gallery files load without third-party image requests; Google Maps loads only after the visitor chooses to view it.

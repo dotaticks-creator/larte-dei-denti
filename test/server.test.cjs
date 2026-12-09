@@ -95,3 +95,15 @@ test('rejects form submissions rather than pretending to send inquiries', async 
   assert.equal(response.headers.get('allow'), 'GET, HEAD');
   assert.match(await response.text(), /Method not allowed/);
 });
+
+test('booking and tracking pages load their own assets without publishing staff routes',async()=>{
+  for(const page of ['booking.html','booking-status.html']){
+    const response=await fetch(`${baseUrl}/${page}`);assert.equal(response.status,200);const html=await response.text();
+    for(const [,asset] of html.matchAll(/(?:src|href)="((?![a-z]+:|#)[^"]+)"/gi)){
+      const result=await fetch(new URL(asset,`${baseUrl}/${page}`));assert.equal(result.status,200,asset);await result.arrayBuffer();
+    }
+  }
+  for(const path of ['/api/admin/clients','/api/auth/session','/admin/mysql/.env','/admin/mysql/schema.sql']){
+    const response=await fetch(baseUrl+path);assert.equal(response.status,404);await response.arrayBuffer();
+  }
+});

@@ -7,10 +7,12 @@
   <meta name="theme-color" content="#233e36">
   <title>L’Arte Dei Denti | Cosmetic Dentistry by Doc Chai</title>
   <link rel="icon" href="assets/tooth.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=20261202-admin1">
-  <script src="backend-config.js?v=20261202-admin1" defer></script>
-  <script src="inquiry-storage.js?v=20261202-admin1" defer></script>
-  <script src="script.js?v=20261202-admin1" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261209-booking1">
+  <script src="backend-config.js?v=20261209-booking1" defer></script>
+  <script src="public-api.js?v=20261209-booking1" defer></script>
+  <script src="inquiry-storage.js?v=20261209-booking1" defer></script>
+  <script src="script.js?v=20261209-booking1" defer></script>
+  <script src="clinic-details.js?v=20261209-booking1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,8 +23,8 @@
     </a>
     <button class="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation"><span></span><span></span></button>
     <nav id="navigation" aria-label="Main navigation">
-      <a href="#home" aria-current="page">Home</a><a href="#about">Our clinic</a><a href="#services">Our services</a><a href="#contact">Contact</a>
-      <a class="button button-small" href="#appointment">Book a visit</a>
+      <a href="#about">Our clinic</a><a href="#services">Services</a><a href="#gallery">Gallery</a><a href="#testimonials">Patient stories</a><a href="#contact">Contact</a>
+      <a class="button button-small" href="booking.html">Book a visit</a>
     </nav>
     <span class="reading-progress" aria-hidden="true"><span id="reading-progress-fill"></span></span>
   </header>
@@ -32,7 +34,7 @@
         <p class="eyebrow"><span class="small-line"></span> THE ART OF A BEAUTIFUL SMILE</p>
         <h1>A little artistry.<br>A lot of care.<br><em>Your best smile.</em></h1>
         <p class="intro">Welcome to L’Arte Dei Denti by Doc Chai. Thoughtful dentistry for a healthy, confident smile that feels naturally you.</p>
-        <div class="hero-actions"><a class="button" href="#appointment">Let’s talk about your smile</a><a class="text-link" href="#services">Explore our services</a></div>
+        <div class="hero-actions"><a class="button" href="booking.html">Find your appointment</a><a class="text-link" href="#appointment">Ask the clinic a question</a></div>
         <div class="hero-note"><span class="tiny-sparkle">✧</span><p>Beautiful smiles begin with feeling comfortable.<br><strong>We’re here to help you take the first step.</strong></p></div>
       </div>
       <figure class="hero-image">
@@ -79,7 +81,30 @@
     <section id="about" class="about-section">
       <div class="section-wrap about-layout"><div class="about-art" aria-hidden="true"><img src="assets/tooth.svg" alt="" width="170" height="200"><span>L’ARTE DEI DENTI</span><small>C O S M E T I C &nbsp; D E N T I S T R Y</small><i>by Doc Chai</i></div><div class="about-copy"><p class="eyebrow">A PERSONAL APPROACH TO DENTISTRY</p><h2>Behind every smile,<br><em>there’s a person.</em></h2><p>Your questions, your comfort, your goals. That’s where the conversation begins. At L’Arte Dei Denti, our vision is to bring thoughtful care and an artistic eye to every smile.</p><div class="values"><div><h3>Space to feel at ease</h3><p>A welcoming setting and time to talk through your concerns.</p></div><div><h3>A plan made with you</h3><p>Clear conversations about your options and the next steps.</p></div></div><a class="text-link" href="#contact">We’d love to hear from you</a></div></div>
     </section>
-    <section class="faq section-wrap section-space" id="questions"><div><p class="eyebrow">BEFORE YOUR FIRST VISIT</p><h2>A little clarity.<br><em>A little peace of mind.</em></h2><p>Have something else in mind?<br><a class="text-link" href="#contact">Get in touch with the clinic</a></p></div><div class="faq-list"><details><summary>How do I book an appointment?</summary><p>Submit the inquiry form below to contact the clinic by email. Complete the spam check if prompted. You can also call or text <a href="tel:+639152420536">0915 242 0536</a>, or email <a href="mailto:dotaticks@gmail.com">dotaticks@gmail.com</a> directly. The clinic will confirm your appointment separately.</p></details><details><summary>What should I bring to my first visit?</summary><p>Bring a valid ID, a list of any medications, and any dental records you have. Confirm specific requirements with the clinic before your visit.</p></details><details><summary>Which treatment is right for my smile?</summary><p>A dental consultation is the starting point. A dentist can assess your oral health, discuss your goals, and explain suitable options and costs before treatment.</p></details><details><summary>Can I ask about prices before treatment?</summary><p>Of course. Ask for a personalized estimate at your consultation. Pricing depends on the recommended treatment and your individual needs.</p></details></div></section>
+    <section class="dentist-section section-wrap section-space" aria-labelledby="dentist-heading">
+      <div class="dentist-monogram" aria-hidden="true"><span>DC</span><small>A PERSONAL APPROACH</small></div>
+      <div class="dentist-copy"><p class="eyebrow">THE PERSON BEHIND THE PRACTICE</p><h2 id="dentist-heading">Meet <em>Doc Chai.</em></h2><p>The name behind L’Arte Dei Denti. Our clinic introduction begins with a simple idea: make room for the person, their questions, and their smile goals.</p><p>Start with a consultation to talk about your dental concerns, understand the available options, and discuss the next step with the clinic.</p><p class="sample-label">The dentist’s official biography, qualifications, and portrait will be added after confirmation by the clinic.</p><a class="text-link" href="booking.html">Request a consultation</a></div>
+    </section>
+    <section class="gallery-section section-space" id="gallery" aria-labelledby="gallery-heading"><div class="section-wrap">
+      <div class="section-heading"><div><p class="eyebrow">A CLOSER LOOK</p><h2 id="gallery-heading">A little space<br>to <em>feel at ease.</em></h2></div><p>A preview of the atmosphere and details behind a dental visit. These stock photographs are inspiration images; actual clinic photographs will replace them.</p></div>
+      <div class="clinic-gallery">
+        <button class="gallery-card gallery-card-wide" type="button" data-gallery="0"><img src="assets/clinic-interior.jpg" width="1600" height="1070" loading="lazy" alt="Inspiration photo of a bright dental treatment room"><span><strong>Room to feel comfortable</strong><small>INSPIRATION PHOTO · VIEW IMAGE</small></span></button>
+        <button class="gallery-card" type="button" data-gallery="1"><img src="assets/gallery-room.jpg" width="1000" height="667" loading="lazy" alt="Stock photograph of a dental chair in a treatment room"><span><strong>A thoughtful setting</strong><small>STOCK PHOTO · VIEW IMAGE</small></span></button>
+        <button class="gallery-card" type="button" data-gallery="2"><img src="assets/gallery-tools.jpg" width="1000" height="1500" loading="lazy" alt="Stock photograph of dental examination instruments"><span><strong>Care in the details</strong><small>STOCK PHOTO · VIEW IMAGE</small></span></button>
+      </div>
+      <p class="gallery-credits">Gallery stock photographs: <a href="https://unsplash.com/photos/a-dental-room-with-a-desk-and-chairs-Fdku_oMrDvk" target="_blank" rel="noopener noreferrer">Kari Bjorn Photography</a> and <a href="https://unsplash.com/photos/gloved-hand-holding-dental-examination-tools-98eodnv1abo" target="_blank" rel="noopener noreferrer">Katarzyna Zygnerska</a> on Unsplash.</p>
+    </div></section>
+    <section class="testimonials-section section-wrap section-space" id="testimonials" aria-labelledby="testimonials-heading">
+      <div class="section-heading"><div><p class="eyebrow">THE EXPERIENCE WE HOPE TO CREATE</p><h2 id="testimonials-heading">A smile starts<br>with <em>feeling heard.</em></h2></div><p>Patient stories belong here. The examples below illustrate the layout and will be replaced with permission-based, verified testimonials.</p></div>
+      <div class="testimonial-grid">
+        <figure class="testimonial-card"><span class="quote-mark" aria-hidden="true">“</span><blockquote>I had time to ask my questions and understand the next step.</blockquote><figcaption><span class="story-avatar" aria-hidden="true">01</span><span><strong>Sample patient story</strong><small>Illustrative copy · not a real review</small></span></figcaption></figure>
+        <figure class="testimonial-card"><span class="quote-mark" aria-hidden="true">“</span><blockquote>A calm conversation made a first visit feel a little easier.</blockquote><figcaption><span class="story-avatar" aria-hidden="true">02</span><span><strong>Sample patient story</strong><small>Illustrative copy · not a real review</small></span></figcaption></figure>
+        <figure class="testimonial-card"><span class="quote-mark" aria-hidden="true">“</span><blockquote>It helped to talk through my options before making a decision.</blockquote><figcaption><span class="story-avatar" aria-hidden="true">03</span><span><strong>Sample patient story</strong><small>Illustrative copy · not a real review</small></span></figcaption></figure>
+      </div>
+    </section>
+    <section class="booking-invitation section-wrap" aria-labelledby="booking-invitation-heading"><div><p class="eyebrow">A TIME THAT WORKS FOR YOU</p><h2 id="booking-invitation-heading">Your next visit,<br><em>one step closer.</em></h2><p>Select a service, see available times, and keep your booking reference to follow your request. The clinic confirms approved appointments.</p></div><div class="booking-invitation-actions"><a class="button" href="booking.html">Request an appointment</a><a class="text-link" href="booking-status.html">Check my booking status</a><small>All appointment times are in Philippine time (UTC+8).</small></div></section>
+    <section class="faq section-wrap section-space" id="questions"><div><p class="eyebrow">BEFORE YOUR FIRST VISIT</p><h2>A little clarity.<br><em>A little peace of mind.</em></h2><p>Have something else in mind?<br><a class="text-link" href="#contact">Get in touch with the clinic</a></p></div><div class="faq-list"><details><summary>How do I book an appointment?</summary><p><a href="booking.html">Choose a dental service and available time</a>, then send your booking request. Save the reference and private tracking link. The request remains pending until the clinic approves it. You can also call or text <a href="tel:+639152420536">0915 242 0536</a>.</p></details><details><summary>Can I check or change my appointment?</summary><p>Use your <a href="booking-status.html">private booking reference and tracking key</a> to check the current status. Contact the clinic to request changes; the team can approve, reschedule, or cancel your appointment.</p></details><details><summary>Which treatment is right for my smile?</summary><p>A dental consultation is the starting point. A dentist can assess your oral health, discuss your goals, and explain suitable options and costs before treatment.</p></details><details><summary>Can I ask about prices before treatment?</summary><p>Ask for a personalized estimate at your consultation. Pricing depends on the recommended treatment and your individual needs.</p></details></div></section>
+    <section class="location-section section-wrap section-space" aria-labelledby="location-heading"><div><p class="eyebrow">PLAN YOUR VISIT</p><h2 id="location-heading">Find your way<br>to <em>a new smile.</em></h2><p>The clinic’s exact address is still being confirmed. Please call before travelling. The map preview shows the sample city area and is not a confirmed clinic pin.</p><a class="text-link" href="tel:+639152420536">Confirm the clinic location</a></div><div class="map-panel" id="clinic-map" data-map-query="Makati City, Metro Manila, Philippines" data-map-confirmed="false"><div class="map-placeholder"><span class="map-pin" aria-hidden="true">⌖</span><strong>Makati City · sample area</strong><p>Google Maps loads when you choose to view it.</p><button class="button" type="button" id="load-clinic-map">View sample area on Google Maps</button></div></div></section>
     <section class="contact-section" id="contact"><div class="section-wrap contact-layout"><div class="contact-copy"><p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p><h2>Let’s make room<br>for <em>your smile.</em></h2><p>Tell us a little about what you need.<br>We’d love to help you plan your first visit.</p>
       <div class="contact-actions" aria-label="Contact the clinic">
         <a class="button" href="tel:+639152420536">Call the clinic</a>
@@ -103,7 +128,7 @@
         <label>Anything you’d like us to know? <span class="optional">(optional)</span><textarea id="client-message" name="Message" rows="3" maxlength="1000" placeholder="Your smile goals or questions. Please avoid sensitive medical details."></textarea></label>
         </fieldset>
         <div id="inquiry-verification" class="inquiry-verification" hidden>
-          <p class="inquiry-storage-note">When you send this form, Supabase stores your inquiry for the clinic team before the email step.</p>
+          <p class="inquiry-storage-note">Your inquiry is stored privately for the clinic team before the email step.</p>
           <div id="inquiry-verification-widget" class="inquiry-verification-widget"></div>
           <p id="inquiry-verification-status" class="inquiry-verification-status" role="status" aria-live="polite"></p>
         </div>
@@ -132,6 +157,7 @@
     </div>
     <div class="site-footer section-wrap"><a class="brand footer-brand" href="#home"><img src="assets/tooth.svg" width="32" height="38" alt=""><span class="brand-type">L’ARTE DEI DENTI<small>THE ART OF A BEAUTIFUL SMILE</small></span></a><p>© <span id="year">2026</span> L’Arte Dei Denti by Doc Chai.</p><a href="#home" class="back-top">Back to top</a></div>
   </footer>
-  <aside class="mobile-inquiry-dock" id="mobile-inquiry-dock" aria-label="Quick clinic contact" hidden><a class="button" href="#appointment">Send an inquiry</a><a class="dock-call" href="tel:+639152420536">Call</a></aside>
+  <aside class="mobile-inquiry-dock" id="mobile-inquiry-dock" aria-label="Quick clinic contact" hidden><a class="button" href="booking.html">Book a visit</a><a class="dock-call" href="tel:+639152420536">Call</a></aside>
+  <dialog class="gallery-dialog" id="gallery-dialog" aria-labelledby="gallery-caption"><button class="gallery-close button" id="gallery-close" type="button">Close image</button><img id="gallery-full-image" alt=""><p id="gallery-caption"></p><div class="gallery-controls"><button class="button" id="gallery-previous" type="button">Previous photo</button><button class="button" id="gallery-next" type="button">Next photo</button></div></dialog>
 </body>
 </html>
